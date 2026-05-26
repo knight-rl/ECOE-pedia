@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECOE Avanzado: Emergencias Respiratorias y TEP</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #e74c3c;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --info: #3498db;
+            --bg: #f8f9fa;
+            --dark: #1e272e;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: #333;
+            margin: 0;
+            padding: 15px;
+        }
+        .container {
+            max-width: 1350px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        h1, h2, h3, h4 { color: var(--primary); margin: 5px 0; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 15px; margin-top: 15px; }
+        @media (max-width: 1024px) { .grid-3 { grid-template-columns: 1fr; } }
+
+        .panel {
+            border: 1px solid #e1e8ed;
+            padding: 12px;
+            border-radius: 8px;
+            background: #fafbfc;
+            margin-bottom: 12px;
+        }
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            margin: 3px;
+            font-size: 0.85rem;
+            transition: all 0.2s ease;
+        }
+        .btn:hover { transform: translateY(-1px); opacity: 0.9; }
+        .btn-accent { background-color: var(--accent); }
+        .btn-success { background-color: var(--success); }
+        .btn-warning { background-color: var(--warning); color: #fff; }
+        .btn-info { background-color: var(--info); }
+        
+        /* Monitor de Signos Vitales */
+        .monitor {
+            background-color: #000;
+            color: #00ff00;
+            font-family: 'Courier New', Courier, monospace;
+            padding: 12px;
+            border-radius: 8px;
+            box-shadow: inset 0 0 8px rgba(0,0,0,0.9);
+        }
+        .monitor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .vital-sign { border-bottom: 1px solid #111; padding: 3px 0; font-size: 1rem; }
+        .vital-val { font-size: 1.3rem; font-weight: bold; }
+        .cyan { color: #00ffff; } .yellow { color: #ffff00; } .red { color: #ff3f34; } .pink { color: #ef5777; }
+
+        /* Consolas */
+        .console-box {
+            background: var(--dark);
+            color: #fff;
+            padding: 12px;
+            border-radius: 8px;
+            height: 280px;
+            overflow-y: auto;
+            font-size: 0.88rem;
+            line-height: 1.4;
+        }
+        .image-viewer {
+            background: #2f3640;
+            color: #f5f6fa;
+            padding: 10px;
+            border-radius: 8px;
+            min-height: 80px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            border-left: 4px solid var(--info);
+        }
+        .score-board {
+            background: #eff8ff;
+            border: 1px solid #bee3f8;
+            padding: 10px;
+            border-radius: 6px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div style="text-align: center; border-bottom: 2px solid #eaeaea; padding-bottom: 10px;">
+        <h1>🫁 Simulador ECOE Blind: Clínica y Diagnóstico Respiratorio</h1>
+        <p>Enfoque Sistemático: TEP ➡️ ABCDE ➡️ Auxiliares GPC ➡️ Prescripción Razonada</p>
+        <button class="btn btn-accent" style="font-size: 1.1rem; padding: 10px 20px;" onclick="generarCaso()">🚨 Evaluar Siguiente Paciente (Caso Ciego)</button>
+    </div>
+
+    <!-- Información del Paciente -->
+    <div class="panel" style="border-left: 5px solid var(--info); margin-top: 15px;">
+        <h3>👶 Presentación del Caso en Urgencias</h3>
+        <p id="paciente-info" style="font-size: 1.05rem;">Presiona el botón de arriba para iniciar la simulación clínica.</p>
+    </div>
+
+    <div class="grid-3">
+        <!-- COLUMNA 1: ABORDAJE INICIAL CLÍNICO -->
+        <div>
+            <h3>🩺 1. Evaluación Inicial Dirigida</h3>
+            
+            <h4 style="color: var(--accent);">🛑 Triángulo de Evaluación Pediátrico (TEP)</h4>
+            <div class="panel" style="background: #fff5f5; border: 1px solid #fab1a0;">
+                <button class="btn btn-accent" onclick="evaluarTEP()">👁️ Realizar TEP (Visual Inicial)</button>
+            </div>
+
+            <h4>📋 Exploración Física Física Sistémica (ABCDE)</h4>
+            <div class="panel">
+                <button class="btn btn-warning" onclick="evaluarABCDE('A')">A. Vía Aérea</button>
+                <button class="btn btn-warning" onclick="evaluarABCDE('B')">B. Ventilación</button>
+                <button class="btn btn-warning" onclick="evaluarABCDE('C')">C. Circulación</button>
+                <button class="btn btn-warning" onclick="evaluarABCDE('D')">D. Neurológico</button>
+                <button class="btn btn-warning" onclick="evaluarABCDE('E')">E. Exposición</button>
+            </div>
+
+            <h4>🗣️ Anamnesis Complementaria</h4>
+            <div class="panel">
+                <button class="btn" onclick="explorar('interrogar')">💬 Interrogar Familiar (Historia)</button>
+                <button class="btn" onclick="explorar('orofaringe')">👅 Ver Orofaringe</button>
+                <button class="btn" onclick="explorar('otoscopia')">👂 Ver Conducto Auditivo</button>
+            </div>
+        </div>
+
+        <!-- COLUMNA 2: MONITOR Y AUXILIARES GPC -->
+        <div>
+            <h3>📺 2. Monitorización y Diagnóstico</h3>
+            <div class="monitor">
+                <div class="monitor-grid">
+                    <div class="vital-sign">FC: <span id="v-fc" class="vital-val">--</span> lpm</div>
+                    <div class="vital-sign">FR: <span id="v-fr" class="vital-val cyan">--</span> rpm</div>
+                    <div class="vital-sign">TA: <span id="v-ta" class="vital-val yellow">--</span> mmHg</div>
+                    <div class="vital-sign">Temp: <span id="v-temp" class="vital-val red">--</span> °C</div>
+                    <div class="vital-sign" style="grid-column: span 2;">SatO2: <span id="v-sat" class="vital-val pink">--</span> % (Fio2 21%)</div>
+                </div>
+            </div>
+
+            <h4>📸 Gabinete (Estudios de Imagen)</h4>
+            <div class="panel">
+                <button class="btn btn-info" onclick="pedirImagen('rx_torax')">Radiografía de Tórax (AP/Lat)</button>
+                <button class="btn btn-info" onclick="pedirImagen('rx_cuello')">Radiografía AP de Cuello</button>
+                <button class="btn btn-info" onclick="pedirImagen('rx_senos')">Rx Senos Paranasales</button>
+            </div>
+
+            <h4>🧪 Laboratorios / Pruebas Biológicas</h4>
+            <div class="panel">
+                <button class="btn btn-info" onclick="pedirLab('cultivo_faríngeo')">Frotis RADT / Cultivo Faríngeo</button>
+                <button class="btn btn-info" onclick="pedirLab('reactantes')">Reactantes de Fase Aguda (BH, PCR)</button>
+                <button class="btn btn-info" onclick="pedirLab('gasometria')">Gasometría Arterial</button>
+            </div>
+
+            <h4>🎞️ Chasis Digital de Imagen</h4>
+            <div id="image-screen" class="image-viewer">
+                [Sin placa o estudio en negatoscopio]
+            </div>
+        </div>
+
+        <!-- COLUMNA 3: TRATAMIENTO Y BITÁCORA ECOE -->
+        <div>
+            <h3>💊 3. Terapéutica e Indicaciones GPC</h3>
+            <div class="panel" style="background-color: #fff9db; border-left: 4px solid var(--success);">
+                <button class="btn btn-success" onclick="tratar('Penicilina G')">Penicilina G Benzatínica IM</button>
+                <button class="btn btn-success" onclick="tratar('Amoxicilina Alta')">Amoxicilina Dosis Alta VO</button>
+                <button class="btn btn-success" onclick="tratar('Amox_Clav')">Amoxicilina + Clavulanato VO</button>
+                <button class="btn btn-success" onclick="tratar('Dexametasona')">Dexametasona DU (VO/IM)</button>
+                <button class="btn btn-success" onclick="tratar('Epinefrina')">Epinefrina Nebulizada</button>
+                <button class="btn btn-success" onclick="tratar('Aseo_O2')">Aseos Nasales + O2 Puntas</button>
+                <button class="btn btn-success" onclick="tratar('Salbutamol_Pred')">Salbutamol MDI + Prednisolona VO</button>
+                <button class="btn btn-success" onclick="tratar('Ampicilina_IV')">Ampicilina IV (Hospitalario)</button>
+            </div>
+
+            <div class="score-board">
+                <span>Evaluación de Competencias:</span>
+                <span id="score-val">100 / 100</span>
+            </div>
+
+            <h3 style="margin-top:10px;">📝 Bitácora ECOE</h3>
+            <div id="log" class="console-box">Esperando llamada de paciente...</div>
+        </div>
+    </div>
+</div>
+
+<script>
+const bancoCasos = [
+    // --- LARINGOTRAQUEITIS (CRUP) ---
+    {
+        patologia: "Laringotraqueítis (Crup)",
+        id: "Crup-1",
+        edadTexto: "18 meses", peso: 11,
+        vitals: { fc: 135, fr: 36, ta: "92/58", temp: 37.8, sat: 95 },
+        tep: "Apariencia: Alerta, reactivo pero ansioso. Trabajo Resp: Estridor inspiratorio audible al llorar, tiraje intercostal leve. Circulación: Rosado, adecuado llenado capilar. (TEP: Disfunción respiratoria leve-moderada).",
+        abcde: {
+            A: "Vía aérea permeable con inflamación subglótica dinámica.",
+            B: "Buena entrada de aire bilateral, estridor inspiratorio intermitente al esfuerzo.",
+            C: "Frecuencia cardíaca elevada secundaria a ansiedad/fiebre, pulsos simétricos.",
+            D: "Llorando, consolable por la madre, pupilas isocóricas fotorreactivas.",
+            E: "Piel tibia, hidratada, sin lesiones exantemáticas."
+        },
+        clinica: {
+            interrogar: "La mamá refiere que empezó con coriza leve hace 2 días, pero hoy despertó en la madrugada con tos seca, ronca, parecida a un ladrido de foca.",
+            orofaringe: "Faringe congestiva, sin exudados amigdalinos.",
+            otoscopia: "Conductos y membranas normales bilateralmente."
+        },
+        estudios: { permitidos: ["rx_cuello"], prohibidos: ["rx_senos", "reactantes"], resultado_img: "📸 Rx de cuello AP: Muestra estrechamiento subglótico característico en 'punta de lápiz' o 'signo del campanario'.", resultado_lab: "Estudios hemáticos innecesarios para Crup de acuerdo a la GPC." },
+        antidoto: "Dexametasona",
+        dosisGPC: "Dexametasona 0.6 mg/kg en dosis única VO o IM (~6.6 mg totales). No tiene estridor continuo en reposo absoluto, manejo ambulatorio con datos de alarma."
+    },
+    {
+        patologia: "Laringotraqueítis (Crup)",
+        id: "Crup-2",
+        edadTexto: "3 años", peso: 14,
+        vitals: { fc: 152, fr: 46, ta: "96/60", temp: 38.0, sat: 91 },
+        tep: "Apariencia: Agitado, con mirada de angustia, no se puede mantener quieto. Trabajo Resp: Estridor laríngeo inspiratorio severo audible en reposo, tiraje supraesternal y xifoideo marcado. Circulación: Pálido. (TEP: Insuficiencia respiratoria aguda).",
+        abcde: {
+            A: "Vía aérea parcialmente obstruida por edema laríngeo severo.",
+            B: "Hipoventilación bilateral secundaria al bloqueo alto, taquipnea importante.",
+            C: "Taquicardia sinusal marcada por hipoxia/estrés.",
+            D: "Irritable, no consolable, Glasgow 15.",
+            E: "Piel sudorosa, pálida, acroperiférica fría."
+        },
+        clinica: {
+            interrogar: "El padre refiere que la tos ha ido empeorando rápidamente en las últimas 3 horas, ahora hace un ruido rasposo muy fuerte todo el tiempo incluso al estar quieto.",
+            orofaringe: "Faringe hiperémica, sialorrea leve por odinofagia refleja.",
+            otoscopia: "Normal."
+        },
+        estudios: { permitidos: ["rx_cuello"], prohibidos: ["rx_torax", "reactantes"], resultado_img: "📸 Rx de cuello AP: Severo edema subglótico ('signo del campanario' crítico).", resultado_lab: "GPC no recomienda laboratorios rutinarios. Diagnóstico clínico." },
+        antidoto: "Epinefrina",
+        dosisGPC: "Requiere de forma obligatoria Epinefrina nebulizada (L-epinefrina o racémica) por presentar estridor en reposo + Dexametasona 0.6 mg/kg IM. Observación mínima de 2-4 horas por riesgo de efecto rebote."
+    },
+
+    // --- OTITIS MEDIA AGUDA (OMA) ---
+    {
+        patologia: "Otitis Media Aguda (OMA)",
+        id: "OMA-1",
+        edadTexto: "10 meses", peso: 9,
+        vitals: { fc: 130, fr: 26, ta: "85/50", temp: 38.9, sat: 99 },
+        tep: "Apariencia: Reactivo, irritable, llora intensamente pero consuela en brazos. Trabajo Resp: Normal, sin tiros. Circulación: Rosado, buena perfusión. (TEP: Estable).",
+        abcde: {
+            A: "Vía aérea permeable, sin secreciones obstructivas.",
+            B: "Buena ventilación pulmonar simétrica, sin ruidos patológicos bajos.",
+            C: "Hemodinámicamente estable, pulsos llenos.",
+            D: "Lactante reactivo con llanto agudo intermitente.",
+            E: "Sin exantemas ni focalización neurológica."
+        },
+        clinica: {
+            interrogar: "La madre refiere que acude a guardería. Lleva 24 horas con llanto incontrolable, se toca y se estira continuamente la oreja derecha y ha rechazado por completo las mamilas.",
+            orofaringe: "Faringe rosada normal.",
+            otoscopia: "👂 EXAMEN: Membrana timpánica derecha intensamente eritematosa, abombada, pérdida total del reflejo luminoso y opacidad completa."
+        },
+        estudios: { permitidos: [], prohibidos: ["rx_torax", "rx_senos", "reactantes"], resultado_img: "Imagenología totalmente contraindicada. Diagnóstico clínico.", resultado_lab: "Estudios de laboratorio innecesarios según la GPC." },
+        antidoto: "Amoxicilina Alta",
+        dosisGPC: "Amoxicilina a dosis altas: 80-90 mg/kg/día VO dividida en 2 tomas por 10 días. Dosis calculada para 9 kg: ~720-810 mg/día (ej. 400 mg cada 12 horas)."
+    },
+    {
+        patologia: "Otitis Media Aguda (OMA)",
+        id: "OMA-2",
+        edadTexto: "22 meses", peso: 13,
+        vitals: { fc: 120, fr: 24, ta: "90/55", temp: 38.2, sat: 98 },
+        tep: "Apariencia: Somnoliento pero reactivo al estímulo, irritable al manejo de la cabeza. Trabajo Resp: Adecuado, sin tiraje. Circulación: Rosado. (TEP: Estable).",
+        abcde: {
+            A: "Vía aérea libre.",
+            B: "Campos pulmonares limpios, ruidos respiratorios normales.",
+            C: "Pulsos periféricos simétricos, adecuado llenado capilar.",
+            D: "Despierto, quejumbroso, localiza el dolor en región cefálica.",
+            E: "Piel normal, sin alteraciones exantemáticas."
+        },
+        clinica: {
+            interrogar: "Antecedente de resfriado común hace una semana. Hoy inició con fiebre moderada y salida de material serohemático/purulento por el oído izquierdo, disminuyendo un poco el llanto tras la salida del líquido.",
+            orofaringe: "Descarga retrofaringea hialina leve.",
+            otoscopia: "👂 EXAMEN: Conducto auditivo izquierdo con restos de supuración purulenta; al aspirar se observa membrana timpánica perforada en cuadrante anteroinferior con bordes eritematosos."
+        },
+        estudios: { permitidos: [], prohibidos: ["rx_cuello", "cultivo_faríngeo"], resultado_img: "No requiere estudios de imagen.", resultado_lab: "No se justifica frotis o biometría de rutina." },
+        antidoto: "Amoxicilina Alta",
+        dosisGPC: "Amoxicilina a dosis altas de primera elección (80-90 mg/kg/día) para cubrir S. pneumoniae resistente. A pesar de la perforación, el manejo de primera línea por GPC sigue siendo sistémico."
+    },
+
+    // --- FARINGOAMIGDALITIS ESTREPTOCOCICA ---
+    {
+        patologia: "Faringoamigdalitis Estreptocócica (EGA)",
+        id: "Faringo-1",
+        edadTexto: "6 años", peso: 22,
+        vitals: { fc: 105, fr: 20, ta: "100/60", temp: 39.4, sat: 98 },
+        tep: "Apariencia: Decaído por la hipertermia, pero reactivo. Trabajo Resp: Adecuado, sin tiraje. Circulación: Piel caliente, mejillas eritematosas, llene capilar inmediato. (TEP: Estable / Febril).",
+        abcde: {
+            A: "Vía aérea permeable, ligera molestia al paso del aire por inflamación amigdalina.",
+            B: "Campos pulmonares limpios, ventilación simétrica.",
+            C: "Estabilidad hemodinámica, taquicardia proporcional a la temperatura.",
+            D: "Consciente, orientado, escala de Glasgow de 15 puntos.",
+            E: "Piel caliente, sin exantemas petequiales."
+        },
+        clinica: {
+            interrogar: "Inicio súbito hace 12 horas con fiebre de hasta 39.5°C, odinofagia intensa que le impide comer sólidos, dolor de cabeza. No tiene rinorrea ni tos.",
+            orofaringe: "👅 Amígdalas grado III, hiperémicas con placas de exudado blanquecino pultáceo difuso y petequias en paladar blando.",
+            otoscopia: "Normal bilateral."
+        },
+        estudios: { permitidos: ["cultivo_faríngeo"], prohibidos: ["reactantes", "rx_torax"], resultado_img: "No requiere placas.", resultado_lab: "🧪 Prueba rápida de antígeno (RADT): POSITIVO para Streptococcus pyogenes (EGA)." },
+        antidoto: "Penicilina G",
+        dosisGPC: "Penicilina G benzatínica combinada 600,000 UI IM dosis única debido a que el paciente pesa menos de 27 kg."
+    },
+    {
+        patologia: "Faringoamigdalitis Estreptocócica (EGA)",
+        id: "Faringo-2",
+        edadTexto: "10 años", peso: 32,
+        vitals: { fc: 98, fr: 18, ta: "112/68", temp: 38.8, sat: 99 },
+        tep: "Apariencia: Alerta, cooperador. Trabajo Resp: Normal. Circulación: Normal. (TEP: Estable).",
+        abcde: {
+            A: "Vía aérea permeable.",
+            B: "Ventilación fisiológica sin ruidos agregados.",
+            C: "Pulsos y presión arterial normales para la edad.",
+            D: "Orientado en sus tres esferas neurológicas.",
+            E: "Piel con ligera palpación de ganglios cervicales anteriores dolorosos."
+        },
+        clinica: {
+            interrogar: "El escolar refiere odinofagia de 2 días de evolución, fiebre constante, dolor abdominal difuso y náuseas. Niega sintomatología respiratoria baja.",
+            orofaringe: "👅 Amígdalas congestivas, hipertróficas con exudado purulento confluente. Adenopatía cervical anterior palpable de 2 cm, dolorosa.",
+            otoscopia: "Normal."
+        },
+        estudios: { permitidos: ["cultivo_faríngeo"], prohibidos: ["reactantes"], resultado_img: "No indicado.", resultado_lab: "🧪 Cultivo faríngeo: Reporta crecimiento de Streptococcus beta-hemolítico del grupo A." },
+        antidoto: "Penicilina G",
+        dosisGPC: "Penicilina G benzatínica combinada 1,200,000 UI IM dosis única (por pesar ≥27 kg). Cubre esquema erradicador inicial según GPC."
+    },
+
+    // --- SINUSITIS BACTERIANA ---
+    {
+        patologia: "Sinusitis Bacteriana Aguda",
+        id: "Sinusitis-1",
+        edadTexto: "7 años", peso: 25,
+        vitals: { fc: 90, fr: 18, ta: "102/64", temp: 37.3, sat: 98 },
+        tep: "Apariencia: Alerta, reactivo. Trabajo Resp: Respiración bucal sutil, sin dificultad respiratoria. Circulación: Normal. (TEP: Estable).",
+        abcde: {
+            A: "Vía aérea permeable, obstrucción parcial nasal por moco espeso.",
+            B: "Campos pulmonares limpios, ruidos de transmisión alta.",
+            C: "Estable hemodinámicamente.",
+            D: "Glasgow 15, reactivo.",
+            E: "Dolor marcado a la presión digital de los puntos sinusales maxilares."
+        },
+        clinica: {
+            interrogar: "La madre refiere cuadro de 'gripe' que inició hace 13 días; no ha mejorado, persiste con rinorrea verde-amarillenta bilateral muy espesa, mal aliento (halitosis) y tos que empeora por las noches al acostarse.",
+            orofaringe: "👅 Presencia de descarga posterior mucosa/purulenta espesa en la pared posterior de la faringe.",
+            otoscopia: "Normal."
+        },
+        estudios: { permitidos: [], prohibidos: ["rx_senos", "rx_torax"], resultado_img: "⚠️ REGLA DE ORO: GPC prohíbe las radiografías de senos paranasales. El diagnóstico es puramente clínico.", resultado_lab: "No recomendados." },
+        antidoto: "Amox_Clav",
+        dosisGPC: "Amoxicilina con Ácido Clavulánico a dosis altas (80-90 mg/kg/día) por 10-14 días debido a la persistencia del cuadro mayor a 10 días."
+    },
+    {
+        patologia: "Sinusitis Bacteriana Aguda",
+        id: "Sinusitis-2",
+        edadTexto: "12 años", peso: 42,
+        vitals: { fc: 100, fr: 20, ta: "115/72", temp: 39.1, sat: 99 },
+        tep: "Apariencia: Decaído, quejumbroso por cefalea intensa. Trabajo Resp: Normal. Circulación: Adecuada. (TEP: Estable / Dolor sistémico).",
+        abcde: {
+            A: "Vía aérea libre.",
+            B: "Pulmones limpios, ventilación simétrica.",
+            C: "Hemodinamia conservada.",
+            D: "Consciente, refiere cefalea frontal severa opresiva.",
+            E: "Piel íntegra, dolor severo a la palpación de senos frontales."
+        },
+        clinica: {
+            interrogar: "Adolescente que acude por presentar 'doble enfermedad': venía mejorando de un resfriado común hace 3 días, pero hoy inició de manera abrupta con fiebre de 39.1°C, dolor orbitario severo y descarga nasal purulenta abundante.",
+            orofaringe: "Faringe posterior hiperémica con moco purulento.",
+            otoscopia: "Normal."
+        },
+        estudios: { permitidos: [], prohibidos: ["rx_senos"], resultado_img: "⚠️ REGLA DE ORO: No se deben solicitar proyecciones de Waters o Cadwell de rutina. Diagnóstico clínico por curso grave.", resultado_lab: "No requeridos inicialmente." },
+        antidoto: "Amox_Clav",
+        dosisGPC: "Amoxicilina + Clavulanato a dosis altas (80-90 mg/kg/día) para cobertura de amplio espectro contra neumococo y H. influenzae productor de betalactamasas."
+    },
+
+    // --- BRONQUIOLITIS ---
+    {
+        patologia: "Bronquiolitis",
+        id: "Bronqui-1",
+        edadTexto: "4 meses", peso: 6,
+        vitals: { fc: 148, fr: 54, ta: "82/48", temp: 37.1, sat: 95 },
+        tep: "Apariencia: Despierto, reactivo, sonríe intermitentemente. Trabajo Resp: Taquipnea leve, tiraje intercostal discreto. Circulación: Rosado, buen llenado capilar. (TEP: Disfunción respiratoria leve).",
+        abcde: {
+            A: "Vía aérea permeable, obstruida de forma parcial por moco nasal hialino abundante.",
+            B: "🔊 Sibilancias espiratorias bilaterales diseminadas finas y crepitantes al final de la inspiración.",
+            C: "Pulsos centrales y periféricos normales, taquicardia compensatoria.",
+            D: "Alerta, reactivo al estímulo visual.",
+            E: "Piel normal, tórax con tiraje leve."
+        },
+        clinica: {
+            interrogar: "Primer episodio sibilante en el lactante. Inició hace 3 días con estornudos y congestión nasal. Hoy nota que respira más rápido pero aún acepta el seno materno.",
+            orofaringe: "Mucosa oral hidratada, rinorrea hialina en narinas.",
+            otoscopia: "Normal."
+        },
+        estudios: { permitidos: [], prohibidos: ["rx_torax", "reactantes"], resultado_img: "⚠️ REGLA DE ORO: GPC prohíbe pedir Rx de tórax de rutina en bronquiolitis típica sin sospecha de complicación.", resultado_lab: "No indicados." },
+        antidoto: "Aseo_O2",
+        dosisGPC: "Aseos nasales frecuentes con solución salina para despejar la vía aérea alta. Debido a que satura 95% (≥94%), NO requiere oxígeno suplementario. Manejo de soporte ambulatorio."
+    },
+    {
+        patologia: "Bronquiolitis",
+        id: "Bronqui-2",
+        edadTexto: "8 meses", peso: 8.5,
+        vitals: { fc: 162, fr: 68, ta: "78/42", temp: 37.4, sat: 89 },
+        tep: "Apariencia: Letárgico, rechazo total a la alimentación, esfuerzo débil. Trabajo Resp: Taquipnea severa (68 rpm), aleteo nasal, disociación toracoabdominal. Circulación: Pálido/Ligeramente cianótico central. (TEP: Insuficiencia respiratoria severa).",
+        abcde: {
+            A: "Vía aérea con abundante moco que dificulta el flujo.",
+            B: "🔊 Hipoventilación generalizada, sibilancias bilaterales audibles con disminución del murmullo vesicular.",
+            C: "Taquicardia severa, llenado capilar de 3 segundos (deshidratación por taquipnea).",
+            D: "Tendencia a la somnolencia, reactivo solo a estímulos vigorosos.",
+            E: "Tórax hiperinsuflado con tiraje severo generalizado."
+        },
+        clinica: {
+            interrogar: "Lactante con antecedentes de prematurez. Inició con tos y moco hace 4 días, hoy dejó de comer por completo porque se cansa demasiado al intentar succionar.",
+            orofaringe: "Secreciones abundantes hialinas.",
+            otoscopia: "Membranas normales."
+        },
+        estudios: { permitidos: [], prohibidos: ["rx_torax"], resultado_img: "La GPC desaconseja la radiografía incluso en casos moderados a menos que sospeches neumotórax o atelectasia masiva.", resultado_lab: "No indicados de rutina." },
+        antidoto: "Aseo_O2",
+        dosisGPC: "Aseo nasal intensivo + Oxígeno suplementario inmediato por puntas nasales (Meta GPC: ≥94%). Hospitalizar por FR >60 rpm e incapacidad para alimentarse; requiere líquidos IV de soporte."
+    },
+
+    // --- CRISIS ASMATICA ---
+    {
+        patologia: "Crisis Asmática Exacerbada",
+        id: "Asma-1",
+        edadTexto: "4 años", peso: 17,
+        vitals: { fc: 130, fr: 38, ta: "98/60", temp: 36.6, sat: 94 },
+        tep: "Apariencia: Alerta, habla con frases completas pero cortas. Trabajo Resp: Uso moderado de músculos accesorios, taquipnea. Circulación: Rosado. (TEP: Disfunción respiratoria moderada).",
+        abcde: {
+            A: "Vía aérea permeable, con broncoespasmo reversible.",
+            B: "🔊 Auscultación: Sibilancias espiratorias bilaterales difusas audibles sin estetoscopio, buena entrada de aire.",
+            C: "Pulsos llenos, sin signos de bajo gasto cardíaco.",
+            D: "Alerta, escala de Glasgow de 15 puntos.",
+            E: "Tórax con discreto atrapamiento de aire."
+        },
+        clinica: {
+            interrogar: "Madre refiere antecedente de asma diagnosticada. Inició hace 4 horas con accesos de tos seca tras jugar al aire libre en la tarde fría.",
+            orofaringe: "Normal.",
+            otoscopia: "Normal."
+        },
+        estudios: { permitidos: [], prohibidos: ["cultivo_faríngeo", "rx_senos"], resultado_img: "No requiere radiografía para crisis asmática leve/moderada típica.", resultado_lab: "No indicados." },
+        antidoto: "Salbutamol_Pred",
+        dosisGPC: "Salbutamol MDI (2-4 disparos con cámara de espaciado) cada 20 minutos por una hora (ciclo de rescate) + Prednisolona oral 1-2 mg/kg/día."
+    },
+    {
+        patologia: "Crisis Asmática Exacerbada",
+        id: "Asma-2",
+        edadTexto: "8 años", peso: 26,
+        vitals: { fc: 155, fr: 52, ta: "105/62", temp: 36.9, sat: 86 },
+        tep: "Apariencia: Somnoliento, solo emite palabras sueltas, posición de trípode fija. Trabajo Resp: Tiraje intercostal severo, retracción esternal, respiración paradójica. Circulación: Pálido, sudoración profusa. (TEP: Insuficiencia respiratoria grave / Paro inminente).",
+        abcde: {
+            A: "Vía aérea permeable pero en riesgo por fatiga muscular extrema.",
+            B: "🔊 CRÍTICO: 'TÓRAX SILENTE'. Ausencia casi total de ruidos respiratorios y sibilancias debido a obstrucción severa con mínimo flujo de aire.",
+            C: "Taquicardia extrema, pulsos periféricos filiformes.",
+            D: "Estuporoso, responde mal a órdenes verbales.",
+            E: "Piel sudorosa, pálida, cianosis ungueal."
+        },
+        clinica: {
+            interrogar: "Paciente con múltiples ingresos a la UCIP por asma. Lleva 12 hours con crisis que no cedió con sus inhaladores en casa, encontrándose casi inconsciente en los últimos minutos.",
+            orofaringe: "Mucosas secas.",
+            otoscopia: "Normal."
+        },
+        estudios: { permitidos: ["gasometria"], prohibidos: ["rx_senos"], resultado_img: "No demorar el tratamiento por tomar placas.", resultado_lab: "🧪 Gasometría: pH 7.25, pCO2 55 mmHg (hipercapnia por fatiga), pO2 50 mmHg. Acidosis respiratoria severa." },
+        antidoto: "Salbutamol_Pred",
+        dosisGPC: "Tratamiento de crisis grave: Salbutamol nebulizado continuo + Bromuro de Ipratropio + Corticoide IV. Considerar Sulfato de Magnesio IV si no responde."
+    },
+
+    // --- NEUMONIA ---
+    {
+        patologia: "Neumonía Adquirida en la Comunidad (NAC)",
+        id: "Neumo-1",
+        edadTexto: "3 años", peso: 15,
+        vitals: { fc: 120, fr: 44, ta: "94/56", temp: 39.2, sat: 95 },
+        tep: "Apariencia: Decaído, hiporéxico, prefiere estar acostado. Trabajo Resp: Taquipnea evidente (44 rpm), quejido espiratorio sutil. Circulación: Rosado, llene capilar de 2 segundos. (TEP: Disfunción respiratoria / Infección sistémica).",
+        abcde: {
+            A: "Vía aérea permeable.",
+            B: "🔊 Estertores crepitantes finos localizados exclusivamente en la base del pulmón izquierdo. Taquipnea.",
+            C: "Estable hemodinámicamente, taquicardia sinusal por fiebre.",
+            D: "Alerta, reactivo, irritable ante la exploración.",
+            E: "Piel caliente al tacto, sin exantemas."
+        },
+        clinica: {
+            interrogar: "Acude por fiebre alta persistente de 3 días de evolución, tos productiva con movilización de flemas y rechazo a los alimentos.",
+            orofaringe: "Hiperemia faríngea leve.",
+            otoscopia: "Normal."
+        },
+        estudios: { permitidos: ["rx_torax", "reactantes"], prohibidos: ["rx_senos"], resultado_img: "📸 Rx de tórax (AP): OBLIGATORIA. Muestra zona de radiopacidad / Infiltrado alveolar lobar bien delimitado en base pulmonar izquierda.", resultado_lab: "🧪 BH: Leucocitosis de 16,000/mm3 con 78% de neutrófilos. PCR elevada a 48 mg/L." },
+        antidoto: "Amoxicilina Alta",
+        dosisGPC: "Neumonía bacteriana típica ambulatoria (Satura 95%). Tratamiento de primera línea: Amoxicilina oral a dosis altas (80-90 mg/kg/día) por 7 días."
+    },
+    {
+        patologia: "Neumonía Adquirida en la Comunidad (NAC)",
+        id: "Neumo-2",
+        edadTexto: "5 años", peso: 19,
+        vitals: { fc: 145, fr: 52, ta: "88/50", temp: 39.6, sat: 88 },
+        tep: "Apariencia: Aspecto séptico, letárgico, mala respuesta a estímulos. Trabajo Resp: Taquipnea severa, aleteo nasal, retracción xifoidea. Circulación: Pálido, moteado sutil en extremidades inferiores. (TEP: Falla cardiopulmonar / Choque séptico).",
+        abcde: {
+            A: "Vía aérea permeable pero desprotegida por compromiso neurológico.",
+            B: "🔊 Hipoventilación severa en hemitórax derecho con matidez franca a la percusión en dicha área y crepitantes focales.",
+            C: "Taquicardia severa, hipotensión limítrofe para la edad, pulsos distales débiles.",
+            D: "Estuporoso, Glasgow de 12 puntos.",
+            E: "Fiebre muy alta, piel pálida, fría distalmente."
+        },
+        clinica: {
+            interrogar: "La madre refiere tos con cianosis peribucal, fiebre que no baja con nada y postración completa de 4 días de evolución.",
+            orofaringe: "Mucosa deshidratada.",
+            otoscopia: "Normal."
+        },
+        estudios: { permitidos: ["rx_torax", "reactantes", "gasometria"], prohibidos: ["rx_cuello"], resultado_img: "📸 Rx de tórax: Consolidación lobar extensa en pulmón derecho asociada a imagen de borramiento del ángulo costofrénico (Derrame paraneumónico).", resultado_lab: "🧪 BH: Leucocitos 24,000 con bandas del 10%. PCR: 120 mg/L. Gasometría con hipoxemia severa." },
+        antidoto: "Ampicilina_IV",
+        dosisGPC: "Criterios de hospitalización obligatoria por SatO2 <92%, afectación sistémica severa y derrame. Tratamiento de elección: Ampicilina 150-200 mg/kg/día IV dividida cada 6 horas."
+    }
+];
+
+let casoActual = null;
+let scoreECOE = 100;
+let logs = [];
+let checklists = { tepRealizado: false, abcdeRealizado: false, estudioMal: false };
+
+function addLog(texto, tipo = 'info') {
+    const colorMap = { info: '#fff', success: '#2ecc71', danger: '#ff7675', warning: '#f1c40f' };
+    logs.push(`<span style="color: ${colorMap[tipo]}">${texto}</span>`);
+    const logBox = document.getElementById('log');
+    logBox.innerHTML = logs.join('<br>');
+    logBox.scrollTop = logBox.scrollHeight;
+}
+
+function penalizar(puntos, motivo) {
+    scoreECOE -= puntos;
+    if (scoreECOE < 0) scoreECOE = 0;
+    addLog(`⚠️ <strong>[-${puntos} Pts]</strong> ${motivo}`, 'danger');
+    document.getElementById('score-val').innerText = `${scoreECOE} / 100`;
+}
+
+function generarCaso() {
+    logs = [];
+    scoreECOE = 100;
+    checklists = { tepRealizado: false, abcdeRealizado: false, estudioMal: false };
+    
+    document.getElementById('score-val').innerText = "100 / 100";
+    document.getElementById('image-screen').innerText = "[Sin placa o estudio en negatoscopio]";
+    document.getElementById('v-fc').innerText = "--";
+    document.getElementById('v-fr').innerText = "--";
+    document.getElementById('v-ta').innerText = "--";
+    document.getElementById('v-temp').innerText = "--";
+    document.getElementById('v-sat').innerText = "--";
+
+    const indice = Math.floor(Math.random() * bancoCasos.length);
+    casoActual = bancoCasos[indice];
+    
+    // CAMBIO CLAVE: Ya NO se renderiza casoActual.id ni casoActual.patologia
+    document.getElementById('paciente-info').innerHTML = `
+        <strong>Paciente Pediátrico:</strong> Caso Clínico Oculto. Edad: <strong>${casoActual.edadTexto}</strong>. Peso: <strong>${casoActual.peso} kg</strong>.<br>
+        El paciente acaba de ingresar. El evaluador espera tus acciones iniciales.
+    `;
+    
+    addLog("⏱️ <strong>Caso clínico iniciado.</strong> REGLA ECOE: Realiza primero el TEP visual antes de tocar o monitorizar al paciente.", 'warning');
+}
+
+function evaluarTEP() {
+    if (!casoActual) return alert("Inicia un caso clínico primero.");
+    checklists.tepRealizado = true;
+    addLog(`<strong>[TEP Visual Inicial]</strong> ${casoActual.tep}`, 'success');
+}
+
+function evaluarABCDE(letra) {
+    if (!casoActual) return alert("Inicia un caso clínico primero.");
+    
+    if (!checklists.tepRealizado) {
+        penalizar(15, "Fallo de abordaje: Tocaste al paciente o iniciaste exploración física sin realizar el TEP visual obligatorio.");
+    }
+
+    document.getElementById('v-fc').innerText = casoActual.vitals.fc;
+    document.getElementById('v-fr').innerText = casoActual.vitals.fr;
+    document.getElementById('v-ta').innerText = casoActual.vitals.ta;
+    document.getElementById('v-temp').innerText = casoActual.vitals.temp;
+    document.getElementById('v-sat').innerText = casoActual.vitals.sat;
+
+    checklists.abcdeRealizado = true;
+    addLog(`<strong>[ABCDE - Letra ${letra}]</strong> ${casoActual.abcde[letra]}`, 'info');
+}
+
+function explorar(tipo) {
+    if (!casoActual) return alert("Inicia un caso clínico primero.");
+    if (!checklists.abcdeRealizado) {
+        penalizar(10, "Explorando anexos sin completar o sistematizar la revisión del ABCDE.");
+    }
+    const dicc = { interrogar: "Historia Clínica", orofaringe: "Orofaringe", otoscopia: "Otoscopia Neumática" };
+    addLog(`<strong>[${dicc[tipo]}]</strong> ${casoActual.clinica[tipo]}`, 'info');
+}
+
+function pedirImagen(tipoEstudio) {
+    if (!casoActual) return alert("Inicia un caso clínico primero.");
+    let chasis = document.getElementById('image-screen');
+    
+    if (casoActual.estudios.permitidos.includes(tipoEstudio)) {
+        chasis.innerHTML = `<span style="color:#2ecc71;">${casoActual.estudios.resultado_img}</span>`;
+        addLog(`📸 Estudio de imagen interpretado.`, 'success');
+    } else if (casoActual.estudios.prohibidos.includes(tipoEstudio)) {
+        chasis.innerHTML = `<span style="color:#e74c3c;">⚠️ ERROR GPC: Estudio contraindicado o innecesario de rutina para esta patología.</span>`;
+        penalizar(20, `Fallo de Racionalidad GPC: Solicitaste radiografía (${tipoEstudio}) prohibida por guías de práctica clínica.`);
+    } else {
+        chasis.innerHTML = "📸 Estudio radiológico reportado normal.";
+        addLog(`Estudio de imagen sin hallazgos patológicos correlativos.`, 'info');
+    }
+}
+
+function pedirLab(tipoLab) {
+    if (!casoActual) return alert("Inicia un caso clínico primero.");
+    
+    if (casoActual.estudios.permitidos.includes(tipoLab)) {
+        addLog(`${casoActual.estudios.resultado_lab}`, 'success');
+    } else if (casoActual.estudios.prohibidos.includes(tipoLab)) {
+        penalizar(15, `Desperdicio de recursos: La GPC desaconseja de rutina el uso de ${tipoLab} para este diagnóstico.`);
+    } else {
+        addLog(`🧪 Laboratorios reportan cifras dentro de parámetros fisiológicos normales para la edad.`, 'info');
+    }
+}
+
+function tratar(estrategia) {
+    if (!casoActual) return alert("Inicia un caso clínico primero.");
+    
+    if (!checklists.tepRealizado || !checklists.abcdeRealizado) {
+        penalizar(30, "🚨 FALLO CRÍTICO: Prescribiste el tratamiento a ciegas sin realizar evaluación sistemática (TEP o ABCDE).");
+        return;
+    }
+
+    if (estrategia === casoActual.antidoto) {
+        // Revelar diagnóstico SOLO hasta que se gana el caso
+        addLog(`🎉 <strong>¡CASO TERMINADO!</strong> Diagnóstico revelado: <strong>${casoActual.patologia} (${casoActual.id})</strong>`, 'success');
+        addLog(`📌 <strong>Recomendación GPC y Dosis:</strong> ${casoActual.dosisGPC}`, 'success');
+        
+        if (scoreECOE >= 80) {
+            addLog(`🏆 <strong>DICTAMEN: APROBADO CON EXCELENCIA (${scoreECOE}/100)</strong>. Abordaje impecable y alta costo-efectividad.`, 'success');
+        } else if (scoreECOE >= 60) {
+            addLog(`⚠️ <strong>DICTAMEN: APROBADO CON CONDICIONES (${scoreECOE}/100)</strong>. El tratamiento es correcto, pero las omisiones restaron puntos de competencia.`, 'warning');
+        } else {
+            addLog(`❌ <strong>DICTAMEN: REPROBADO (${scoreECOE}/100)</strong>. Violación de las reglas de oro de la GPC.`, 'danger');
+        }
+    } else {
+        penalizar(25, "Esquema terapéutico incorrecto para la patología primaria o la severidad del paciente pediátrico.");
+    }
+}
+</script>
+
+</body>
+</html>

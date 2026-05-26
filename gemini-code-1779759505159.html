@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estación ECOE: Toxíndromes Pediátricos Críticos</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #e74c3c;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --bg: #f5f6fa;
+            --dark: #333;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--dark);
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        h1, h2, h3 { color: var(--primary); margin-top: 0; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-top: 20px; }
+        @media (max-width: 992px) { .grid-3 { grid-template-columns: 1fr; } }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 4px;
+            font-size: 0.9rem;
+            transition: 0.2s;
+        }
+        .btn:hover { opacity: 0.9; }
+        .btn-accent { background-color: var(--accent); }
+        .btn-success { background-color: var(--success); }
+        .btn-warning { background-color: var(--warning); color: #fff; }
+        
+        /* Monitor de Signos Vitales */
+        .monitor {
+            background-color: #000;
+            color: #00ff00;
+            font-family: 'Courier New', Courier, monospace;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.8);
+            margin-bottom: 15px;
+        }
+        .monitor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .vital-sign { border-bottom: 1px solid #222; padding: 5px 0; font-size: 1.1rem; }
+        .vital-val { font-size: 1.4rem; font-weight: bold; color: #00ff00; }
+        .cyan { color: #00ffff; } .yellow { color: #ffff00; } .red { color: #ff0000; }
+
+        .panel {
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 8px;
+            background: #fafafa;
+            margin-bottom: 15px;
+        }
+        .log-box {
+            background: #1e272e;
+            color: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            height: 350px;
+            overflow-y: auto;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+        .checklist {
+            font-size: 0.85rem;
+            background: #eff3f6;
+            padding: 10px;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div style="text-align: center; margin-bottom: 20px;">
+        <h1>📋 Estación de Evaluación ECOE</h1>
+        <p>Manejo de Emergencias Toxicológicas Pediátricas en Urgencias</p>
+        <button class="btn btn-accent" onclick="generarCaso()">🚨 Iniciar Nueva Estación ECOE</button>
+    </div>
+
+    <!-- Caso Clínico de Entrada -->
+    <div class="panel" style="border-left: 5px solid var(--accent);">
+        <h2>👶 Caso Clínico (Familiar en sala)</h2>
+        <p id="paciente-info">Presiona el botón rojo para que ingrese el paciente a la sala de choque.</p>
+    </div>
+
+    <div class="grid-3">
+        <!-- COLUMNA 1: DIAGNÓSTICO Y EXAMEN -->
+        <div>
+            <h3>📺 Monitor y Evaluación</h3>
+            <div class="monitor">
+                <div class="monitor-grid">
+                    <div class="vital-sign">FC: <span id="v-fc" class="vital-val">--</span> lpm</div>
+                    <div class="vital-sign">FR: <span id="v-fr" class="vital-val cyan">--</span> rpm</div>
+                    <div class="vital-sign">TA: <span id="v-ta" class="vital-val yellow">--</span> mmHg</div>
+                    <div class="vital-sign">Temp: <span id="v-temp" class="vital-val red">--</span> °C</div>
+                </div>
+            </div>
+
+            <h4>🩺 Exploración Dirigida (ABCDE)</h4>
+            <div class="panel">
+                <button class="btn" onclick="evaluarABCDE('A')">A. Vía Aérea</button>
+                <button class="btn" onclick="evaluarABCDE('B')">B. Ventilación</button>
+                <button class="btn" onclick="evaluarABCDE('C')">C. Circulación</button>
+                <button class="btn" onclick="evaluarABCDE('D')">D. Neurológico</button>
+                <button class="btn" onclick="evaluarABCDE('E')">E. Exposición</button>
+            </div>
+
+            <h4>🗣️ Interrogatorio (Anamnesis)</h4>
+            <div class="panel">
+                <button class="btn btn-warning" onclick="preguntarFamiliar('antecedentes')">¿Qué ocurrió previamente?</button>
+                <button class="btn btn-warning" onclick="preguntarFamiliar('casa')">¿Medicamentos / Tóxicos en casa?</button>
+            </div>
+        </div>
+
+        <!-- COLUMNA 2: PROCEDIMIENTOS E INTERVENCIONES -->
+        <div>
+            <h3>🛠️ Procedimientos y Soporte</h3>
+            
+            <h4>Vía Aérea y Ventilación (A - B)</h4>
+            <div class="panel">
+                <button class="btn btn-success" onclick="procedimiento('aspirar')">🧼 Aspiración de Secreciones</button>
+                <button class="btn btn-success" onclick="procedimiento('oxigeno')">🤿 Oxígeno (Mascarilla / Bolsa-Válvula)</button>
+                <button class="btn btn-success" onclick="procedimiento('intubar')"> tube Intubación Secuencial Rápida</button>
+            </div>
+
+            <h4>Accesos y Fluidos (C)</h4>
+            <div class="panel">
+                <button class="btn btn-success" onclick="procedimiento('via_iv')">💉 Establecer Acceso IV / IO</button>
+                <button class="btn btn-success" onclick="procedimiento('carga')">💧 Carga Salina Fisiológica (20 ml/kg)</button>
+            </div>
+
+            <h4>Sondas y Eliminación</h4>
+            <div class="panel">
+                <button class="btn btn-success" onclick="procedimiento('sonda_foley')">🚽 Colocación de Sonda Foley</button>
+                <button class="btn btn-success" onclick="procedimiento('sonda_ng')">👃 Colocación de Sonda Nasogástrica</button>
+            </div>
+        </div>
+
+        <!-- COLUMNA 3: ANTÍDOTOS Y BITÁCORA -->
+        <div>
+            <h3>💊 Antídotos / Tratamiento GPC</h3>
+            <div class="panel" style="background-color: #fff9e6;">
+                <button class="btn" style="background:#4b6584;" onclick="tratar('Naloxona')">Naloxona</button>
+                <button class="btn" style="background:#4b6584;" onclick="tratar('Flumazenil')">Flumazenil</button>
+                <button class="btn" style="background:#4b6584;" onclick="tratar('Atropina')">Atropina + Pralidoxima</button>
+                <button class="btn" style="background:#4b6584;" onclick="tratar('Fisostigmina')">Fisostigmina</button>
+                <button class="btn" style="background:#4b6584;" onclick="tratar('Diazepam')">Diazepam</button>
+                <button class="btn" style="background:#4b6584;" onclick="tratar('Ciproheptadina')">Ciproheptadina</button>
+            </div>
+
+            <h3>📝 Rúbrica de Evaluación ECOE</h3>
+            <div id="log" class="log-box">Esperando inicio...</div>
+            
+            <div class="checklist" style="margin-top:10px;">
+                <strong>Checklist Evaluador:</strong>
+                <span id="chk-abcde">❌ ABCDE</span> | 
+                <span id="chk-proced">❌ Soporte Vital</span> | 
+                <span id="chk-antidoto">❌ Antídoto Correcto</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Datos enriquecidos para simulación de escenarios ECOE
+const toxindromes = [
+    {
+        nombre: "Opiáceos",
+        vitals: { fc: 62, fr: 6, ta: "75/45", temp: 35.4 },
+        abcde: {
+            A: "Vía aérea permeable pero desprotegida por el estado neurológico.",
+            B: "🚨 PARO RESPIRATORIO INMINENTE: FR de 6 rpm, cianosis central, SatO2 78%. Requiere ventilación asistida inmediata.",
+            C: "Bradicardia e hipotensión moderada. Pulsos centrales lentos pero presentes.",
+            D: "Coma profundo (Glasgow 6). Pupilas: MIOSIS PUNTIFORME bilateral.",
+            E: "Piel fría, pálida, sin estigmas de trauma."
+        },
+        preguntas: {
+            antecedentes: "Se tomó las gotitas para el dolor crónico de rodilla de su abuelo.",
+            casa: "El abuelo usa Tramadol y parches de Fentanilo."
+        },
+        antidoto: "Naloxona",
+        necesitaSoporteAntes: "oxigeno" // Necesita ventilación por la bradipnea crítica
+    },
+    {
+        nombre: "Colinérgico",
+        vitals: { fc: 54, fr: 32, ta: "88/50", temp: 36.2 },
+        abcde: {
+            A: "🚨 VÍA AÉREA OBSTRUIDA por abundante sialorrea (saliva) y secreciones espumosas. ¡Peligro de aspiración!",
+            B: "Dificultad respiratoria severa, tiraje intercostal, estertores húmedos bilaterales por BRONCORREA masiva.",
+            C: "Bradicardia marcada secundaria al efecto muscarínico.",
+            D: "Estuporoso, miosis puntiforme severa. Fasciculaciones finas en músculos del tórax.",
+            E: "Piel empapada en sudor, restos de vómito y diarrea líquida fétida."
+        },
+        preguntas: {
+            antecedentes: "Estaba jugando en el depósito de pesticidas del rancho.",
+            casa: "Hay botellas de insecticidas organofosforados (Malatión/Carbámicos) abiertas."
+        },
+        antidoto: "Atropina",
+        necesitaSoporteAntes: "aspirar" // Elemento crítico ECOE: ¡No puedes ventilar un pulmón inundado de saliva!
+    },
+    {
+        nombre: "Anticolinérgico",
+        vitals: { fc: 148, fr: 24, ta: "118/76", temp: 38.6 },
+        abcde: {
+            A: "Vía aérea permeable, mucosa oral completamente seca.",
+            B: "Campos pulmonares bien ventilados, sin ruidos agregados.",
+            C: "Taquicardia sinusal importante, pulsos periféricos llenos.",
+            D: "Delirio hiperactivo, alucinaciones visuales, el paciente está combativo. Midriasis paralítica bilateral. Se palpa gran masa suprapúbica (Globo vesical por retención).",
+            E: "Piel sumamente seca, caliente y eritematosa (roja)."
+        },
+        preguntas: {
+            antecedentes: "Hizo un 'té' con unas semillas negras que encontró en el jardín.",
+            casa: "Planta de Datura stramonium (Toloache) en el patio trasero."
+        },
+        antidoto: "Fisostigmina",
+        necesitaSoporteAntes: "sonda_foley" // Elemento crítico: Aliviar la retención urinaria dolorosa
+    },
+    {
+        nombre: "Simpaticomimético",
+        vitals: { fc: 165, fr: 30, ta: "140/95", temp: 38.9 },
+        abcde: {
+            A: "Vía aérea permeable.",
+            B: "Taquipnea severa, sin sibilancias ni estertores.",
+            C: "🚨 CRISIS HIPERTENSIVA y taquicardia extrema. Riesgo cardiovascular elevado.",
+            D: "Agitación psicomotriz extrema, paranoico, reactivo, midriasis reactiva a la luz.",
+            E: "Piel intensamente diaforética (sudorosa), temblor distal grueso."
+        },
+        preguntas: {
+            antecedentes: "Encontró una bolsa con polvo blanco en el pantalón de su hermano mayor.",
+            casa: "Sospecha fuerte de clorhidrato de cocaína o metanfetaminas."
+        },
+        antidoto: "Diazepam",
+        necesitaSoporteAntes: "via_iv" // Necesita la vía primero para pasar las benzodiacepinas
+    }
+];
+
+let casoActual = null;
+let pesoPaciente = 0;
+let logs = [];
+let accionesRealizadas = { abcde: false, aspirado: false, oxigeno: false, via: false, sonda_foley: false };
+
+function addLog(texto, tipo = 'info') {
+    const colorMap = { info: '#fff', success: '#2ecc71', danger: '#e74c3c', warning: '#f1c40f' };
+    logs.push(`<span style="color: ${colorMap[tipo]}">${texto}</span>`);
+    const logBox = document.getElementById('log');
+    logBox.innerHTML = logs.join('<br>');
+    logBox.scrollTop = logBox.scrollHeight;
+}
+
+function generarCaso() {
+    logs = [];
+    accionesRealizadas = { abcde: false, aspirado: false, oxigeno: false, via: false, sonda_foley: false };
+    
+    // UI Resets
+    document.getElementById('chk-abcde').innerText = "❌ ABCDE";
+    document.getElementById('chk-proced').innerText = "❌ Soporte Vital";
+    document.getElementById('chk-antidoto').innerText = "❌ Antídoto Correcto";
+    document.getElementById('v-fc').innerText = "--";
+    document.getElementById('v-fr').innerText = "--";
+    document.getElementById('v-ta').innerText = "--";
+    document.getElementById('v-temp').innerText = "--";
+
+    const indice = Math.floor(Math.random() * toxindromes.length);
+    casoActual = toxindromes[indice];
+    pesoPaciente = Math.floor(Math.random() * (20 - 10 + 1)) + 10; // 10 a 20 kg
+    
+    document.getElementById('paciente-info').innerHTML = `
+        <strong>🛑 Paciente Pediátrico en choque:</strong> Masculino de <strong>${pesoPaciente} kg</strong> de peso es ingresado inmediatamente. La madre grita pidiendo ayuda en la sala. <br>
+        <small><em>Recomendación ECOE: Evalúa el ABCDE y estabiliza las amenazas a la vida antes de medicar.</em></small>
+    `;
+    
+    addLog("⏱️ <strong>El tiempo está corriendo.</strong> Realiza tu evaluación sistemática inicial.", 'warning');
+}
+
+function evaluarABCDE(letra) {
+    if (!casoActual) return alert("Inicia una estación ECOE primero.");
+    
+    // Activar monitor al evaluar
+    document.getElementById('v-fc').innerText = casoActual.vitals.fc;
+    document.getElementById('v-fr').innerText = casoActual.vitals.fr;
+    document.getElementById('v-ta').innerText = casoActual.vitals.ta;
+    document.getElementById('v-temp').innerText = casoActual.vitals.temp;
+
+    accionesRealizadas.abcde = true;
+    document.getElementById('chk-abcde').innerText = "✅ ABCDE Realizado";
+    
+    addLog(`<strong>[ECOE - ${letra}]</strong> ${casoActual.abcde[letra]}`, 'info');
+}
+
+function preguntarFamiliar(tipo) {
+    if (!casoActual) return alert("Inicia una estación ECOE primero.");
+    addLog(`<strong>[Anamnesis]</strong> Familiar refiere: "${casoActual.preguntas[tipo]}"`, 'warning');
+}
+
+function procedimiento(tipo) {
+    if (!casoActual) return alert("Inicia una estación ECOE primero.");
+    
+    if (tipo === 'aspirar') {
+        accionesRealizadas.aspirado = true;
+        addLog("🧼 <strong>Procedimiento:</strong> Se realiza aspiración manual y con sonda de secreciones orofaríngeas.", 'success');
+        if (casoActual.nombre === "Colinérgico") {
+            addLog("💡 ECOE: Excelente. Liberaste la vía aérea de la broncorrea masiva.", "success");
+        }
+    }
+    
+    if (tipo === 'oxigeno') {
+        accionesRealizadas.oxigeno = true;
+        addLog("🤿 <strong>Procedimiento:</strong> Se coloca mascarilla con reservorio de O2 de alto flujo / Asistencia con BVM.", 'success');
+        if (casoActual.nombre === "Opiáceos") {
+            document.getElementById('v-fr').innerText = "12 (Asistido)";
+            addLog("💡 ECOE: Crítico y correcto. Elevas la saturación de oxígeno y evitas el paro por hipoxia.", "success");
+        }
+    }
+
+    if (tipo === 'via_iv') {
+        accionesRealizadas.via = true;
+        document.getElementById('chk-proced').innerText = "✅ Soporte Establecido";
+        addLog("💉 <strong>Procedimiento:</strong> Acceso venoso periférico permeable establecido con éxito.", 'success');
+    }
+
+    if (tipo === 'carga') {
+        if (!accionesRealizadas.via) {
+            addLog("❌ Error de procedimiento: No puedes pasar líquidos sin un acceso IV/IO previo.", "danger");
+            return;
+        }
+        let volCarga = pesoPaciente * 20;
+        addLog(`💧 <strong>Procedimiento:</strong> Se administra carga de Solución Fisiológica al 0.9% de <strong>${volCarga} ml</strong> (20 ml/kg).`, 'success');
+    }
+
+    if (tipo === 'sonda_foley') {
+        accionesRealizadas.sonda_foley = true;
+        addLog("🚽 <strong>Procedimiento:</strong> Colocación de sonda vesical transuretral. Se drena abundante orina clara.", 'success');
+        if (casoActual.nombre === "Anticolinérgico") {
+            addLog("💡 ECOE: Muy bien. Resolviste el globo vesical doloroso provocado por el secuestro de líquidos.", "success");
+        }
+    }
+
+    if (tipo === 'sonda_ng') {
+        addLog("👃 <strong>Procedimiento:</strong> Colocación de sonda nasogástrica para descompresión o lavado gástrico (si aplica).", 'success');
+    }
+    
+    if (tipo === 'intubar') {
+        addLog("📋 <strong>Procedimiento:</strong> Se prepara secuencia de intubación rápida por deterioro ventilatorio.", 'warning');
+    }
+}
+
+function tratar(nombreAntidoto) {
+    if (!casoActual) return alert("Inicia una estación ECOE primero.");
+    
+    // EVALUACIÓN ECOE: ¿Hizo el soporte vital crítico requerido antes del antídoto?
+    if (casoActual.necesitaSoporteAntes === "aspirar" && !accionesRealizadas.aspirado) {
+        addLog(`🚨 <strong>FALLO CRÍTICO ECOE:</strong> Administraste el fármaco pero el paciente se está asfixiando/aspirando debido a que no limpiaste la vía aérea primero (A).`, 'danger');
+        return;
+    }
+    if (casoActual.necesitaSoporteAntes === "oxigeno" && !accionesRealizadas.oxigeno) {
+        addLog(`🚨 <strong>FALLO CRÍTICO ECOE:</strong> El paciente cae en asistolia por hipoxia severa. Debiste iniciar soporte ventilatorio (B) antes del cómputo de medicamentos.`, 'danger');
+        return;
+    }
+    if (casoActual.necesitaSoporteAntes === "via_iv" && !accionesRealizadas.via) {
+        addLog(`🚨 <strong>FALLO CRÍTICO ECOE:</strong> ¿Por dónde planeas pasar el medicamento? No has colocado un acceso venoso (C).`, 'danger');
+        return;
+    }
+
+    // Evaluación del antídoto correcto
+    if (nombreAntidoto === casoActual.antidoto) {
+        document.getElementById('chk-antidoto').innerText = "✅ Antídoto Correcto";
+        addLog(`🎉 <strong>¡CASO COMPLETADO CON ÉXITO!</strong> El paciente pediátrico responde adecuadamente a la <strong>${nombreAntidoto}</strong>.`, 'success');
+        
+        // Desglose de dosificación pediátrica oficial GPC basada en tu peso
+        let dosisCalculada = "";
+        if(nombreAntidoto === "Naloxona") {
+            dosisCalculada = `Dosis GPC: ${(0.01 * pesoPaciente).toFixed(2)} a ${(0.1 * pesoPaciente).toFixed(2)} mg IV total. Meta: Reestablecer patrón ventilatorio autónomo.`;
+        } else if(nombreAntidoto === "Flumazenil") {
+            dosisCalculada = `Dosis GPC: ${(0.01 * pesoPaciente).toFixed(2)} mg IV estricto. Contraindicado en sospecha concomitante de antidepresivos tricíclicos.`;
+        } else if(nombreAntidoto === "Atropina") {
+            dosisCalculada = `Dosis GPC: ${(0.02 * pesoPaciente).toFixed(2)} a ${(0.05 * pesoPaciente).toFixed(2)} mg IV cada 5-10 minutos hasta revertir la broncorrea + Pralidoxima.`;
+        } else if(nombreAntidoto === "Fisostigmina") {
+            dosisCalculada = `Dosis GPC: ${(0.02 * pesoPaciente).toFixed(2)} mg IV lento (Máximo 0.5 mg).`;
+        } else if(nombreAntidoto === "Diazepam") {
+            dosisCalculada = `Dosis GPC: ${(0.2 * pesoPaciente).toFixed(2)} a ${(0.3 * pesoPaciente).toFixed(2)} mg IV para yugular la sobreestimulación simpática.`;
+        }
+        
+        addLog(`📌 <strong>Dosificación calculada para el peso de este paciente:</strong> ${dosisCalculada}`, 'success');
+        addLog(`🏆 <strong>Dictamen del Evaluador ECOE:</strong> APROBADO. Mostró orden lógico, priorizó la vida sobre el fármaco y dosificó con precisión milimétrica según la Guía de Práctica Clínica.`, 'success');
+    } else {
+        addLog(`❌ <strong>ERROR DE DIAGNÓSTICO:</strong> Administraste un fármaco que no corresponde al toxíndrome real. El paciente pediátrico empeora notablemente. Reevalúa.`, 'danger');
+    }
+}
+</script>
+
+</body>
+</html>
